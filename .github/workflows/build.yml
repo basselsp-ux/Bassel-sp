@@ -21,10 +21,10 @@ jobs:
           pip install buildozer setuptools cython==0.29.34
       - name: Build
         run: |
-          buildozer android debug || true
+          buildozer android debug > build.log 2>&1 || true
           SDK=$HOME/.buildozer/android/platform/android-sdk
-          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "platform-tools" "build-tools;35.0.0" || true
-          buildozer -v android debug
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "platform-tools" "build-tools;35.0.0" > /dev/null || true
+          buildozer android debug > build.log 2>&1 || { grep -v DEBUG build.log | grep -i -E "error|failed|exception" | tail -n 25; echo ------; tail -n 30 build.log; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: KnightOfLight-APK
